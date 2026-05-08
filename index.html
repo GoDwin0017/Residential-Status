@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Residential Status Determinator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            300: '#9fb3c8',
+                            400: '#829ab1',
+                            500: '#627d98',
+                            600: '#486581',
+                            700: '#334e68',
+                            800: '#243b53',
+                            900: '#102a43', // Deep navy
+                        },
+                        gold: {
+                            400: '#f6e05e',
+                            500: '#ecc94b',
+                            600: '#d69e2e',
+                            700: '#b7791f',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-gold-500 selection:text-navy-900">
+    
+    <!-- Header -->
+    <header class="bg-navy-900 text-white shadow-md">
+        <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <i data-lucide="scale" class="w-8 h-8 text-gold-500"></i>
+                <div>
+                    <h1 class="text-2xl font-serif font-bold tracking-wide">Residential Status Determinator</h1>
+                    <p class="text-navy-200 text-sm">Income Tax Act, 1961 (Section 6, 6A)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <label for="fy-selector" class="text-sm font-medium text-navy-100">Financial Year</label>
+                    <select id="fy-selector" class="bg-navy-800 border border-navy-600 rounded-md py-1 px-3 text-sm focus:outline-none focus:border-gold-500">
+                        <option value="2025-26">2025-26</option>
+                        <option value="2024-25">2024-25</option>
+                        <option value="2023-24">2023-24</option>
+                    </select>
+                </div>
+                <!-- Language Toggle placeholder -->
+                <button class="text-sm font-medium hover:text-gold-400 transition-colors flex items-center gap-1" id="lang-toggle">
+                    <i data-lucide="globe" class="w-4 h-4"></i> EN
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex flex-col items-center justify-start py-10 px-4">
+        <div class="max-w-3xl w-full bg-white rounded-xl shadow-xl overflow-hidden border border-slate-100 relative" id="app-container">
+            
+            <!-- Progress Bar -->
+            <div class="h-2 bg-slate-100 w-full" id="progress-container" style="display: none;">
+                <div class="h-full bg-gold-500 transition-all duration-500 ease-out" id="progress-bar" style="width: 0%"></div>
+            </div>
+
+            <!-- Start Screen -->
+            <div id="screen-start" class="p-10 text-center animate-fade-in">
+                <div class="w-20 h-20 bg-navy-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i data-lucide="compass" class="w-10 h-10 text-navy-600"></i>
+                </div>
+                <h2 class="text-3xl font-serif font-bold text-navy-900 mb-4">Determine Your Status</h2>
+                <p class="text-slate-600 mb-8 max-w-lg mx-auto">
+                    Answer a few simple questions about your stay in India to accurately determine your residential status for tax purposes.
+                </p>
+                <button id="btn-start" class="bg-navy-800 hover:bg-navy-900 text-white font-semibold py-3 px-8 rounded-lg shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                    Start Questionnaire
+                </button>
+            </div>
+
+            <!-- Questionnaire Container -->
+            <div id="screen-question" class="p-8 hidden">
+                <div class="mb-8 flex justify-between items-center">
+                    <span class="text-sm font-bold text-navy-400 uppercase tracking-wider" id="question-indicator">Step 1 of X</span>
+                    <div class="flex items-center gap-2 bg-navy-50 px-3 py-1 rounded-full text-sm font-medium text-navy-700">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                        <span id="live-days-counter">0 Days Total</span>
+                    </div>
+                </div>
+
+                <div class="min-h-[250px] flex flex-col justify-center">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-6" id="question-text">Question goes here</h3>
+                    <p class="text-slate-500 text-sm mb-6" id="question-subtext"></p>
+                    
+                    <div id="input-container" class="space-y-4">
+                        <!-- Inputs injected here via JS -->
+                    </div>
+                </div>
+
+                <div class="mt-10 flex justify-between border-t border-slate-100 pt-6">
+                    <button id="btn-prev" class="text-navy-600 font-medium py-2 px-4 rounded hover:bg-navy-50 transition-colors flex items-center gap-2 hidden">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                    </button>
+                    <div class="flex-grow"></div>
+                    <button id="btn-next" class="bg-gold-500 hover:bg-gold-600 text-navy-900 font-semibold py-2 px-6 rounded shadow transition-all flex items-center gap-2">
+                        Next <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result Dashboard -->
+            <div id="screen-result" class="hidden">
+                <!-- Result content injected via JS -->
+            </div>
+
+        </div>
+
+        <div class="mt-6 text-center">
+            <button id="btn-restart" class="text-navy-600 font-medium hover:text-navy-800 transition-colors text-sm flex items-center gap-2 mx-auto hidden">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Start Over
+            </button>
+        </div>
+
+        <!-- Educational Section -->
+        <section class="max-w-4xl w-full mt-16" id="educational-section">
+            <h2 class="text-2xl font-serif font-bold text-navy-900 mb-6 text-center border-b border-slate-200 pb-4">Understanding the Rules</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- FAQs -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold text-navy-800 mb-4 flex items-center gap-2">
+                        <i data-lucide="help-circle" class="w-5 h-5 text-gold-600"></i> FAQs
+                    </h3>
+                    <div class="space-y-4">
+                        <details class="group cursor-pointer">
+                            <summary class="font-medium text-slate-800 flex justify-between items-center group-hover:text-navy-600">
+                                What is the 182-day rule?
+                                <i data-lucide="chevron-down" class="w-4 h-4 transition-transform group-open:rotate-180"></i>
+                            </summary>
+                            <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                                Under Section 6(1)(a), an individual is a resident if they stay in India for 182 days or more during the financial year.
+                            </p>
+                        </details>
+                        <details class="group cursor-pointer">
+                            <summary class="font-medium text-slate-800 flex justify-between items-center group-hover:text-navy-600">
+                                Who is considered a Person of Indian Origin (PIO)?
+                                <i data-lucide="chevron-down" class="w-4 h-4 transition-transform group-open:rotate-180"></i>
+                            </summary>
+                            <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                                A person is a PIO if they, or either of their parents, or any of their grand-parents, were born in undivided India.
+                            </p>
+                        </details>
+                        <details class="group cursor-pointer">
+                            <summary class="font-medium text-slate-800 flex justify-between items-center group-hover:text-navy-600">
+                                What if my Indian income exceeds ₹15 Lakhs?
+                                <i data-lucide="chevron-down" class="w-4 h-4 transition-transform group-open:rotate-180"></i>
+                            </summary>
+                            <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                                If you are an Indian citizen or PIO visiting India, the basic condition of 60 days is substituted with 120 days if your Indian income exceeds ₹15 Lakhs. If you stay between 120 and 181 days, you become RNOR.
+                            </p>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- Basic Flowchart Summary -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold text-navy-800 mb-4 flex items-center gap-2">
+                        <i data-lucide="git-merge" class="w-5 h-5 text-gold-600"></i> Logic Flow
+                    </h3>
+                    <ul class="space-y-3 relative before:absolute before:inset-0 before:ml-2 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-300 before:to-transparent">
+                        <li class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                            <div class="flex items-center justify-center w-5 h-5 rounded-full border border-white bg-navy-500 text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10"></div>
+                            <div class="w-[calc(100%-2.5rem)] md:w-[calc(50%-1.25rem)] p-3 rounded bg-slate-50 border border-slate-100 shadow-sm text-sm">
+                                <span class="font-bold text-navy-800">Basic Conditions</span>
+                                <p class="text-slate-600 text-xs">≥182 days in current FY OR (≥60 days in current FY + ≥365 days in past 4 FYs)</p>
+                            </div>
+                        </li>
+                        <li class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                            <div class="flex items-center justify-center w-5 h-5 rounded-full border border-white bg-slate-300 text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10"></div>
+                            <div class="w-[calc(100%-2.5rem)] md:w-[calc(50%-1.25rem)] p-3 rounded bg-slate-50 border border-slate-100 shadow-sm text-sm">
+                                <span class="font-bold text-navy-800">Additional Conditions</span>
+                                <p class="text-slate-600 text-xs">Resident in 2 of last 10 FYs AND ≥730 days in last 7 FYs</p>
+                            </div>
+                        </li>
+                        <li class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                            <div class="flex items-center justify-center w-5 h-5 rounded-full border border-white bg-gold-500 text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10"></div>
+                            <div class="w-[calc(100%-2.5rem)] md:w-[calc(50%-1.25rem)] p-3 rounded bg-slate-50 border border-slate-100 shadow-sm text-sm">
+                                <span class="font-bold text-navy-800">Final Status</span>
+                                <p class="text-slate-600 text-xs">ROR, RNOR, or NR</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-900 text-navy-300 py-8 text-center text-sm border-t border-navy-800">
+        <div class="max-w-4xl mx-auto px-4">
+            <p class="mb-2"><strong>Disclaimer:</strong> This tool provides guidance based on the general provisions of the Income Tax Act, 1961. It does not constitute legal or tax advice. Please consult a qualified tax professional for your specific situation.</p>
+            <p>References: Section 6(1), Section 6(6), Section 6(1A), Section 9.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
